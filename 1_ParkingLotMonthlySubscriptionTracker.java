@@ -1,3 +1,4 @@
+
 /*
 Problem Statement
 
@@ -66,8 +67,114 @@ Output:
 
 AP09AB1234 2
 */
+import java.util.*;
+import java.io.*;
+
+class EntryList {
+	// making a singly-linked list for storing [vehicleNo, timestamp]
+	String vehicleNum;
+	int timeStamp;
+	EntryList next; // auto-initialized to null
+
+	// constructor
+	public EntryList(String vehicleNum, int timeStamp) {
+		this.vehicleNum = vehicleNum;
+		this.timeStamp = timeStamp;
+	}
+
+	public EntryList() {
+		// Java sets vehicleNum to null and timeStamp to 0 automatically
+	}
+}
+
 class VehicleEntrySystem {
+
+	public static List<String> find(EntryList EntryLogsList, Map<String, Integer> subscriptionMap) {
+
+		List<String> vehicleList = new ArrayList<>();
+
+		EntryList dummy = EntryLogsList;
+
+		Set<String> set = new HashSet<>();
+
+		while (dummy != null) {
+			if (subscriptionMap.containsKey(dummy.vehicleNum)) {
+				subscriptionMap.put(dummy.vehicleNum, subscriptionMap.get(dummy.vehicleNum) - 1);
+				if (subscriptionMap.get(dummy.vehicleNum) < 0) {
+					set.add(dummy.vehicleNum);
+				}
+			}
+			dummy = dummy.next;
+		}
+
+		for (String str : set) {
+			vehicleList.add(str);
+		}
+
+		Collections.sort(vehicleList, (a, b) -> {
+			if (!subscriptionMap.get(a).equals(subscriptionMap.get(b))) {
+				return Integer.compare(subscriptionMap.get(a), subscriptionMap.get(b)); // sort in descending value(as
+																						// values are in negative,
+																						// actually sort them in
+																						// ascending value)
+			} else {
+				return a.compareTo(b);
+			}
+		});
+
+		return vehicleList;
+	}
+
 	public static void main(String[] args) {
-		System.out.println("Hello world");
+
+		try {
+			// If running locally, route standard IO to files
+			if (System.getProperty("ONLINE_JUDGE") == null) {
+				File inputFile = new File("input.txt");
+				File outputFile = new File("output.txt");
+
+				if (inputFile.exists()) {
+					System.setIn(new FileInputStream(inputFile));
+				}
+				if (outputFile.exists()) {
+					System.setOut(new PrintStream(new FileOutputStream(outputFile)));
+				}
+			}
+		} catch (Exception e) {
+			System.err.println("Error setting up input/output streams.");
+		}
+
+		Scanner scanner = new Scanner(System.in);
+		int E = scanner.nextInt(); // no. of logs
+
+		EntryList head = new EntryList();
+		EntryList dummy = head;
+		// E logs
+		while (E-- > 0) {
+			String vehicleNum = scanner.next();
+			int timeStamp = scanner.nextInt();
+			dummy.next = new EntryList(vehicleNum, timeStamp);
+			dummy = dummy.next;
+		}
+
+		int S = scanner.nextInt(); // no. of subscribed vehicles
+
+		Map<String, Integer> subscriptionMap = new HashMap<>();
+
+		while (S-- > 0) {
+			String vehicleNum = scanner.next();
+			int allowedEntriesPerMonth = scanner.nextInt();
+
+			subscriptionMap.put(vehicleNum, allowedEntriesPerMonth);
+		}
+
+		scanner.close();
+
+		List<String> listOfVehicles = find(head.next, subscriptionMap);
+
+		for (String str : listOfVehicles) {
+			System.out.println(str + ' ' + (-subscriptionMap.get(str)));
+		}
+
 	}
 }
